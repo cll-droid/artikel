@@ -1342,14 +1342,17 @@
         <button type="button" class="practice-mode-btn ${state.activeGame === 'artikel' ? 'active' : ''}" data-game-tab="artikel">
           <span class="pm-icon">🎨</span>
           <span class="pm-label">Artikel</span>
+          <span class="pm-sub">der · die · das</span>
         </button>
         <button type="button" class="practice-mode-btn ${state.activeGame === 'verb' ? 'active' : ''}" data-game-tab="verb">
           <span class="pm-icon">⚡</span>
           <span class="pm-label">Fiiller</span>
+          <span class="pm-sub">Zaman &amp; Çekim</span>
         </button>
         <button type="button" class="practice-mode-btn ${state.activeGame === 'grammar' ? 'active' : ''}" data-game-tab="grammar">
           <span class="pm-icon">🔗</span>
-          <span class="pm-label">Bağlaç/Edat</span>
+          <span class="pm-label">Bağlaç &amp; Edat</span>
+          <span class="pm-sub">Kasus &amp; Sıra</span>
         </button>
       </div>
     `;

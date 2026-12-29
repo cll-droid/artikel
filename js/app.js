@@ -205,6 +205,10 @@ function switchTab(tabName) {
   if (els.btnOpenSettings) {
     els.btnOpenSettings.classList.toggle('active', tabName === 'settings');
   }
+  const appShell = document.getElementById('app');
+  if (appShell) {
+    appShell.classList.toggle('practice-active', tabName === 'practice');
+  }
   if (tabName === 'b1') renderB1List();
   if (tabName === 'lg') renderLgList();
   if (tabName === 'practice' && WK.initPracticeTab) WK.initPracticeTab();

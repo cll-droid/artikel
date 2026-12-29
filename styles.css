@@ -202,6 +202,10 @@ button, input, select {
   padding: 14px 14px calc(var(--nav-height) + 96px + env(safe-area-inset-bottom));
 }
 
+.app-shell.practice-active .main-content {
+  padding: 10px 14px calc(var(--nav-height) + 12px + env(safe-area-inset-bottom));
+}
+
 .tab-view {
   display: none;
   animation: fadeUp 0.18s ease;
@@ -1930,16 +1934,16 @@ body > [id*="netlify-badge"] {
   place-items: center;
 }
 
-/* ==================== PRATİK & GAMES TAB (PROPORTIONED FOR PIXEL 10 PRO / TALL MOBILE) ==================== */
+/* ==================== PRATİK & GAMES TAB (PROPORTIONED FOR PIXEL 10 PRO / NO-SCROLL) ==================== */
 #tab-practice {
-  margin-top: -2px;
+  margin-top: 0;
 }
 
 .practice-mode-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .practice-mode-btn {
@@ -1947,9 +1951,9 @@ body > [id*="netlify-badge"] {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 11px 6px;
-  border-radius: 15px;
+  gap: 2px;
+  padding: 9px 6px;
+  border-radius: 14px;
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text-soft);
@@ -1969,7 +1973,7 @@ body > [id*="netlify-badge"] {
 }
 
 .pm-icon {
-  font-size: 19px;
+  font-size: 18px;
   line-height: 1.1;
 }
 
@@ -1998,13 +2002,13 @@ body > [id*="netlify-badge"] {
   gap: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 8px 12px;
-  margin-bottom: 9px;
+  border-radius: 12px;
+  padding: 6px 11px;
+  margin-bottom: 7px;
 }
 
 .game-stat-pill {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 650;
   color: var(--text);
   display: inline-flex;
@@ -2026,13 +2030,13 @@ body > [id*="netlify-badge"] {
 }
 
 .mini-toggle-btn {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 9px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-soft);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   display: grid;
@@ -2046,18 +2050,18 @@ body > [id*="netlify-badge"] {
 }
 
 .game-filter-row {
-  margin-bottom: 9px;
+  margin-bottom: 7px;
   gap: 6px;
 }
 
 #tab-practice .filter-pill {
-  padding: 6px 12px;
-  font-size: 12.5px;
+  padding: 5px 11px;
+  font-size: 12px;
 }
 
 .compact-row {
   margin-top: -1px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .grammar-subbar {
@@ -2065,7 +2069,7 @@ body > [id*="netlify-badge"] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .grammar-subbar .filter-pills {
@@ -2074,13 +2078,13 @@ body > [id*="netlify-badge"] {
 }
 
 .mini-pill-btn {
-  height: 30px;
-  padding: 0 11px;
+  height: 29px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-soft);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -2099,13 +2103,13 @@ body > [id*="netlify-badge"] {
   background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
   border-radius: 14px;
-  padding: 12px 13px;
-  margin-bottom: 10px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   font-size: 12.5px;
-  line-height: 1.48;
+  line-height: 1.46;
   color: var(--text-soft);
 }
 
@@ -2127,9 +2131,9 @@ body > [id*="netlify-badge"] {
 .game-card {
   background: var(--surface);
   border: 1.5px solid var(--border);
-  border-radius: 18px;
-  padding: 16px 15px;
-  min-height: clamp(320px, calc(100dvh - 340px), 480px);
+  border-radius: 17px;
+  padding: 13px 14px;
+  min-height: clamp(270px, calc(100dvh - 400px), 405px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2150,7 +2154,7 @@ body > [id*="netlify-badge"] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .game-card-badges {
@@ -2167,14 +2171,14 @@ body > [id*="netlify-badge"] {
 }
 
 .game-pool-count {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .game-prompt-area {
   text-align: center;
-  padding: 18px 4px 22px;
+  padding: 10px 4px 14px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -2187,41 +2191,41 @@ body > [id*="netlify-badge"] {
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 31px;
+  font-size: 30px;
   font-weight: 850;
   letter-spacing: -0.4px;
   color: var(--text);
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 .artikel-blank {
   display: inline-block;
-  min-width: 58px;
+  min-width: 56px;
   padding: 1px 10px;
   border-radius: 10px;
   border: 2px dashed var(--border);
   background: var(--surface-2);
   color: var(--text-muted);
-  font-size: 23px;
+  font-size: 22px;
   font-weight: 800;
 }
 
 .game-plural-line {
-  margin-top: 7px;
-  font-size: 13.5px;
+  margin-top: 5px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 .game-tr-line {
-  margin-top: 8px;
-  font-size: 16px;
+  margin-top: 6px;
+  font-size: 15.5px;
   font-weight: 600;
   color: var(--text-soft);
-  line-height: 1.4;
+  line-height: 1.36;
 }
 
 .tr-hidden-hint {
-  font-size: 13px;
+  font-size: 12.5px;
   font-style: italic;
   color: var(--text-muted);
 }
@@ -2231,25 +2235,26 @@ body > [id*="netlify-badge"] {
   font-weight: 850;
   color: var(--text);
   letter-spacing: -0.3px;
-  line-height: 1.22;
+  line-height: 1.2;
 }
 
 .game-prompt-sub {
   margin-top: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
   color: var(--primary);
 }
 
 .grammar-prompt {
   text-align: left;
-  padding: 10px 2px 16px;
+  padding: 6px 2px 12px;
 }
 
 .game-sentence {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 750;
-  line-height: 1.45;
+  line-height: 1.42;
   color: var(--text);
 }
 
@@ -2284,7 +2289,7 @@ body > [id*="netlify-badge"] {
 .artikel-choices {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  gap: 9px;
 }
 
 .artikel-choice-btn {
@@ -2293,8 +2298,8 @@ body > [id*="netlify-badge"] {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 16px 8px;
-  border-radius: 16px;
+  padding: 13px 8px;
+  border-radius: 15px;
   border: 2px solid var(--border);
   background: var(--surface-2);
   cursor: pointer;
@@ -2310,13 +2315,13 @@ body > [id*="netlify-badge"] {
 }
 
 .artikel-choice-btn .art-big {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 850;
   line-height: 1.15;
 }
 
 .artikel-choice-btn .art-sub {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   opacity: 0.82;
 }
@@ -2363,35 +2368,35 @@ body > [id*="netlify-badge"] {
 .quiz-options-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 9px;
+  gap: 8px;
 }
 
 .quiz-options-stack {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .quiz-opt-btn {
-  min-height: 54px;
-  padding: 11px 12px;
-  border-radius: 14px;
+  min-height: 48px;
+  padding: 9px 11px;
+  border-radius: 13px;
   border: 1.5px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
   font-size: 14.5px;
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.25;
   cursor: pointer;
   text-align: center;
   transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .quiz-opt-btn.opt-wide {
-  min-height: 46px;
+  min-height: 42px;
   text-align: left;
   font-size: 13.5px;
-  padding: 10px 13px;
+  padding: 9px 12px;
 }
 
 .quiz-opt-btn:active:not(:disabled) {
@@ -2404,14 +2409,14 @@ body > [id*="netlify-badge"] {
 
 /* Balanced Feedback Panel with Inline "Sonraki →" button at top */
 .game-feedback {
-  margin-top: 13px;
-  padding: 12px 13px;
-  border-radius: 14px;
+  margin-top: 10px;
+  padding: 10px 11px;
+  border-radius: 13px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .game-feedback.fb-ok {
@@ -2429,7 +2434,7 @@ body > [id*="netlify-badge"] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .fb-head > strong {
@@ -2441,31 +2446,31 @@ body > [id*="netlify-badge"] {
 .fb-head-actions {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .fb-next-inline {
-  height: 38px !important;
-  padding: 0 16px !important;
+  height: 36px !important;
+  padding: 0 15px !important;
   font-size: 13.5px !important;
-  border-radius: 11px !important;
+  border-radius: 10px !important;
 }
 
 .fb-stamm {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
-  padding: 7px 10px;
+  padding: 6px 9px;
 }
 
 .fb-rule {
   margin: 0;
-  font-size: 13px;
-  line-height: 1.44;
+  font-size: 12.5px;
+  line-height: 1.4;
   color: var(--text-soft);
 }
 
@@ -2474,24 +2479,24 @@ body > [id*="netlify-badge"] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
-  line-height: 1.38;
+  font-size: 12.5px;
+  line-height: 1.35;
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 9px;
-  padding: 7px 10px;
+  padding: 6px 9px;
 }
 
 /* Shorter viewport safety fallback so compact phones still never scroll */
 @media (max-height: 740px) {
-  .practice-mode-btn { padding: 8px 5px; }
+  .practice-mode-btn { padding: 7px 5px; }
   .pm-sub { display: none; }
-  .game-card { padding: 12px; min-height: 260px; }
-  .game-prompt-area { padding: 8px 2px 12px; }
+  .game-card { padding: 11px; min-height: 240px; }
+  .game-prompt-area { padding: 6px 2px 10px; }
   .game-artikel-word { font-size: 26px; }
-  .artikel-choice-btn { padding: 11px 6px; }
-  .quiz-opt-btn { min-height: 44px; padding: 8px 10px; }
+  .artikel-choice-btn { padding: 10px 6px; }
+  .quiz-opt-btn { min-height: 42px; padding: 7px 9px; }
 }
 
 /* ==================== TOAST ==================== */

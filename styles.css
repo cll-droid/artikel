@@ -176,6 +176,12 @@ button, input, select {
   transform: scale(0.94);
 }
 
+.icon-btn.active {
+  background: var(--primary-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 .icon-pill {
   height: 36px;
   padding: 0 12px;
@@ -1922,6 +1928,530 @@ body > [id*="netlify-badge"] {
   font-weight: 800;
   display: grid;
   place-items: center;
+}
+
+/* ==================== PRATİK & GAMES TAB ==================== */
+.practice-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.practice-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.practice-mode-btn:active {
+  transform: scale(0.97);
+}
+
+.practice-mode-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-bg);
+  color: var(--text);
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.14);
+}
+
+.pm-icon {
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.pm-label {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.practice-mode-btn.active .pm-label {
+  color: var(--primary);
+}
+
+.pm-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.game-stats-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 8px 11px;
+  margin-bottom: 8px;
+}
+
+.game-stat-pill {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-dim {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.game-stat-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-toggle-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.mini-toggle-btn.active {
+  background: var(--primary-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.game-mistake-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin: -2px 2px 9px;
+}
+
+.game-filter-row {
+  margin-bottom: 9px;
+}
+
+.compact-row {
+  margin-top: -2px;
+  margin-bottom: 10px;
+}
+
+.grammar-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.grammar-subbar .filter-pills {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.mini-pill-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-pill-btn.active {
+  background: var(--primary-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.cheat-sheet-card {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 14px;
+  padding: 12px 13px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.cheat-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cheat-group > strong {
+  color: var(--text);
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.cheat-group .badge {
+  margin-right: 4px;
+}
+
+.game-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.18s ease;
+}
+
+.game-card.card-correct {
+  border-color: rgba(34, 197, 94, 0.55);
+}
+
+.game-card.card-wrong {
+  border-color: rgba(244, 63, 94, 0.55);
+}
+
+.game-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.game-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.game-card-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.game-pool-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.game-prompt-area {
+  text-align: center;
+  padding: 10px 4px 18px;
+}
+
+.game-artikel-word {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 28px;
+  font-weight: 850;
+  letter-spacing: -0.4px;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.artikel-blank {
+  display: inline-block;
+  min-width: 56px;
+  padding: 1px 10px;
+  border-radius: 10px;
+  border: 2px dashed var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.game-plural-line {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.game-tr-line {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+
+.tr-hidden-hint {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.game-verb-title {
+  font-size: 24px;
+  font-weight: 850;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+}
+
+.game-prompt-sub {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.grammar-prompt {
+  text-align: left;
+  padding: 6px 2px 16px;
+}
+
+.game-sentence {
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.blank-pill {
+  display: inline-block;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--primary-bg);
+  color: var(--primary);
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 60%, transparent);
+  font-weight: 800;
+}
+
+.blank-filled {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 8px;
+  font-weight: 800;
+}
+
+.blank-filled.ok {
+  background: rgba(34, 197, 94, 0.2);
+  color: var(--das);
+}
+
+.blank-filled.err {
+  background: rgba(244, 63, 94, 0.2);
+  color: var(--die);
+}
+
+/* 3 big tactile Artikel choice buttons */
+.artikel-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.artikel-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 8px;
+  border-radius: 15px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+}
+
+.artikel-choice-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.artikel-choice-btn:disabled {
+  cursor: default;
+}
+
+.artikel-choice-btn .art-big {
+  font-size: 20px;
+  font-weight: 850;
+}
+
+.artikel-choice-btn .art-sub {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.choice-der {
+  border-color: color-mix(in srgb, var(--der) 45%, var(--border));
+  background: var(--der-bg);
+  color: var(--der);
+}
+
+.choice-die {
+  border-color: color-mix(in srgb, var(--die) 45%, var(--border));
+  background: var(--die-bg);
+  color: var(--die);
+}
+
+.choice-das {
+  border-color: color-mix(in srgb, var(--das) 45%, var(--border));
+  background: var(--das-bg);
+  color: var(--das);
+}
+
+.artikel-choice-btn.is-correct,
+.quiz-opt-btn.is-correct {
+  border-color: #22c55e !important;
+  background: rgba(34, 197, 94, 0.22) !important;
+  color: #22c55e !important;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.18);
+}
+
+.artikel-choice-btn.is-wrong,
+.quiz-opt-btn.is-wrong {
+  border-color: #f43f5e !important;
+  background: rgba(244, 63, 94, 0.2) !important;
+  color: #f43f5e !important;
+}
+
+.artikel-choice-btn.is-dim,
+.quiz-opt-btn.is-dim {
+  opacity: 0.42;
+}
+
+/* 4-option grids & stacks for Verb & Grammar */
+.quiz-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.quiz-options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.quiz-opt-btn {
+  min-height: 52px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.quiz-opt-btn.opt-wide {
+  text-align: left;
+  font-size: 14px;
+  padding: 12px 14px;
+}
+
+.quiz-opt-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.quiz-opt-btn:disabled {
+  cursor: default;
+}
+
+/* Feedback Panel */
+.game-feedback {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-feedback.fb-ok {
+  border-color: rgba(34, 197, 94, 0.4);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.game-feedback.fb-err {
+  border-color: rgba(244, 63, 94, 0.4);
+  background: rgba(244, 63, 94, 0.08);
+}
+
+.fb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14.5px;
+}
+
+.fb-stamm {
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+
+.fb-rule {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+.fb-example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+
+.game-next-btn {
+  width: 100%;
+  height: 46px;
+  margin-top: 2px;
+  border-radius: 12px;
+  font-size: 14.5px;
 }
 
 /* ==================== TOAST ==================== */

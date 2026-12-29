@@ -37,6 +37,7 @@ const els = {
   apiStatusBadge: document.getElementById('api-status-badge'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   btnTheme: document.getElementById('btn-theme'),
+  btnOpenSettings: document.getElementById('btn-open-settings'),
   iconSun: document.getElementById('icon-sun'),
   iconMoon: document.getElementById('icon-moon'),
   metaThemeColor: document.getElementById('meta-theme-color'),
@@ -186,16 +187,27 @@ function applyTheme(theme) {
   els.metaThemeColor.setAttribute('content', t === 'light' ? '#f1f5f9' : '#0f172a');
 }
 
+let lastNonSettingsTab = 'search';
+let currentTab = 'search';
+
 /* ==================== TABS ==================== */
 function switchTab(tabName) {
+  if (tabName !== 'settings') {
+    lastNonSettingsTab = tabName;
+  }
+  currentTab = tabName;
   document.querySelectorAll('.tab-view').forEach((v) =>
     v.classList.toggle('active', v.id === `tab-${tabName}`)
   );
   document.querySelectorAll('.nav-item').forEach((n) =>
     n.classList.toggle('active', n.dataset.tab === tabName)
   );
+  if (els.btnOpenSettings) {
+    els.btnOpenSettings.classList.toggle('active', tabName === 'settings');
+  }
   if (tabName === 'b1') renderB1List();
   if (tabName === 'lg') renderLgList();
+  if (tabName === 'practice' && WK.initPracticeTab) WK.initPracticeTab();
   if (tabName === 'saved') renderSavedList();
   if (tabName === 'settings') renderStorageStats();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1628,6 +1640,13 @@ function init() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
+  // Topbar Settings icon button (toggles settings <-> last active tab)
+  if (els.btnOpenSettings) {
+    els.btnOpenSettings.addEventListener('click', () => {
+      switchTab(currentTab === 'settings' ? lastNonSettingsTab : 'settings');
+    });
+  }
+
   // Theme toggle
   els.btnTheme.addEventListener('click', () => {
     const next = getSettings().theme === 'dark' ? 'light' : 'dark';
@@ -2140,6 +2159,12 @@ function setupNetlifyBadgeGuard() {
   });
   observer.observe(document.body, { childList: true });
 }
+
+Object.assign(WK, {
+  openWordFromAnywhere,
+  showToast,
+  switchTab
+});
 
 init();
 })(window.WK = window.WK || {});

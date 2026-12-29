@@ -5,7 +5,8 @@
     SAVED: 'wk_saved_v1',
     HISTORY: 'wk_history_v1',
     B1_CUSTOM: 'wk_b1_custom_v1',
-    LG_CUSTOM: 'wk_lg_custom_v1'
+    LG_CUSTOM: 'wk_lg_custom_v1',
+    GAME_STATE: 'wk_game_state_v1'
   };
 
   const MAX_HISTORY = 15;
@@ -80,7 +81,8 @@
     saved: null,
     history: null,
     b1Custom: null,
-    lgCustom: null
+    lgCustom: null,
+    gameState: null
   };
 
   function readJson(key, fallback) {
@@ -348,6 +350,55 @@
     }
   }
 
+  function getDefaultGameState() {
+    return {
+      stats: {
+        artikel: { streak: 0, best: 0, correct: 0, wrong: 0 },
+        verb: { streak: 0, best: 0, correct: 0, wrong: 0 },
+        grammar: { streak: 0, best: 0, correct: 0, wrong: 0 }
+      },
+      mistakes: {
+        artikel: [],
+        verb: [],
+        grammar: []
+      },
+      prefs: {
+        hideTr: false,
+        autoSpeak: false
+      }
+    };
+  }
+
+  function getGameState() {
+    if (!mem.gameState) {
+      const def = getDefaultGameState();
+      const stored = readJson(KEYS.GAME_STATE, null);
+      mem.gameState = {
+        stats: {
+          artikel: { ...def.stats.artikel, ...(stored?.stats?.artikel || {}) },
+          verb: { ...def.stats.verb, ...(stored?.stats?.verb || {}) },
+          grammar: { ...def.stats.grammar, ...(stored?.stats?.grammar || {}) }
+        },
+        mistakes: {
+          artikel: Array.isArray(stored?.mistakes?.artikel) ? stored.mistakes.artikel : [],
+          verb: Array.isArray(stored?.mistakes?.verb) ? stored.mistakes.verb : [],
+          grammar: Array.isArray(stored?.mistakes?.grammar) ? stored.mistakes.grammar : []
+        },
+        prefs: {
+          ...def.prefs,
+          ...(stored?.prefs || {})
+        }
+      };
+    }
+    return mem.gameState;
+  }
+
+  function saveGameState(nextState) {
+    mem.gameState = nextState;
+    writeJson(KEYS.GAME_STATE, nextState);
+    return nextState;
+  }
+
   function getStorageStats() {
     const savedCount = getSavedWords().length;
     const uniqueCached = new Set(
@@ -384,6 +435,8 @@
     getB1Custom,
     saveB1Custom,
     getLgCustomMap,
-    saveLgCustom
+    saveLgCustom,
+    getGameState,
+    saveGameState
   });
 })(window.WK = window.WK || {});

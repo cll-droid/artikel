@@ -781,20 +781,18 @@
   function renderStatsStrip(gameKey) {
     const gs = WK.getGameState();
     const st = gs.stats[gameKey];
-    const mCount = gs.mistakes[gameKey].length;
     const total = st.correct + st.wrong;
     const pct = total ? Math.round((st.correct / total) * 100) : 0;
 
     return `
       <div class="game-stats-bar">
-        <div class="game-stat-pill streak">🔥 Seri: <strong>${st.streak}</strong> <span class="stat-dim">(En iyi ${st.best})</span></div>
+        <div class="game-stat-pill streak">🔥 <strong>${st.streak}</strong> <span class="stat-dim">(Rekor ${st.best})</span></div>
         <div class="game-stat-pill">✅ <strong>${st.correct}</strong> · ❌ <strong>${st.wrong}</strong>${total ? ` <span class="stat-dim">(%${pct})</span>` : ''}</div>
         <div class="game-stat-actions">
           <button type="button" class="mini-toggle-btn ${gs.prefs.autoSpeak ? 'active' : ''}" data-game-toggle="autoSpeak" title="Cevap sonrası otomatik seslendir">🔊</button>
           ${total > 0 ? `<button type="button" class="mini-toggle-btn" data-game-reset="${gameKey}" title="Skoru sıfırla">↺</button>` : ''}
         </div>
       </div>
-      ${mCount > 0 ? `<div class="game-mistake-hint">🔁 Tekrar bekleyen hata: <strong>${mCount}</strong> (doğru bildikçe listeden silinir)</div>` : ''}
     `;
   }
 
@@ -912,8 +910,11 @@
             ? `
           <div class="game-feedback ${isCorrect ? 'fb-ok' : 'fb-err'}">
             <div class="fb-head">
-              <strong>${isCorrect ? '✅ Doğru!' : `❌ Doğrusu: ${item.artikel} ${item.word}`}</strong>
-              <button type="button" class="text-btn" data-game-open-word="${escapeHtml(item.word)}">Detay →</button>
+              <strong>${isCorrect ? '✅ Doğru!' : `❌ ${item.artikel} ${item.word}`}</strong>
+              <div class="fb-head-actions">
+                <button type="button" class="text-btn" data-game-open-word="${escapeHtml(item.word)}">Detay</button>
+                <button type="button" class="btn-primary fb-next-inline" data-game-next="artikel">Sonraki →</button>
+              </div>
             </div>
             ${tip ? `<p class="fb-rule">💡 ${escapeHtml(tip)}</p>` : ''}
             ${
@@ -926,7 +927,6 @@
             `
                 : ''
             }
-            <button type="button" class="btn-primary game-next-btn" data-game-next="artikel">Sonraki Kelime →</button>
           </div>
         `
             : ''
@@ -1023,10 +1023,13 @@
             ? `
           <div class="game-feedback ${isCorrect ? 'fb-ok' : 'fb-err'}">
             <div class="fb-head">
-              <strong>${isCorrect ? '✅ Doğru!' : `❌ Doğru cevap: ${q.answer}`}</strong>
-              <button type="button" class="text-btn" data-game-open-word="${escapeHtml(q.lookupWord)}">Detay →</button>
+              <strong>${isCorrect ? '✅ Doğru!' : `❌ ${q.answer}`}</strong>
+              <div class="fb-head-actions">
+                <button type="button" class="text-btn" data-game-open-word="${escapeHtml(q.lookupWord)}">Detay</button>
+                <button type="button" class="btn-primary fb-next-inline" data-game-next="verb">Sonraki →</button>
+              </div>
             </div>
-            <div class="fb-stamm"><strong>Çekim Özeti:</strong> ${escapeHtml(q.stammformen)}</div>
+            <div class="fb-stamm">${escapeHtml(q.stammformen)}</div>
             ${q.tip ? `<p class="fb-rule">💡 ${escapeHtml(q.tip)}</p>` : ''}
             ${
               q.example
@@ -1038,7 +1041,6 @@
             `
                 : ''
             }
-            <button type="button" class="btn-primary game-next-btn" data-game-next="verb">Sonraki Fiil →</button>
           </div>
         `
             : ''
@@ -1178,15 +1180,17 @@
             ? `
           <div class="game-feedback ${isCorrect ? 'fb-ok' : 'fb-err'}">
             <div class="fb-head">
-              <strong>${isCorrect ? '✅ Doğru!' : `❌ Doğrusu: ${q.answer}`}</strong>
-              ${
-                q.speak
-                  ? `<button type="button" class="mini-speak-btn" data-game-speak="${escapeHtml(q.speak)}" aria-label="Dinle">🔊</button>`
-                  : ''
-              }
+              <strong>${isCorrect ? '✅ Doğru!' : `❌ ${q.answer}`}</strong>
+              <div class="fb-head-actions">
+                ${
+                  q.speak
+                    ? `<button type="button" class="mini-speak-btn" data-game-speak="${escapeHtml(q.speak)}" aria-label="Dinle">🔊</button>`
+                    : ''
+                }
+                <button type="button" class="btn-primary fb-next-inline" data-game-next="grammar">Sonraki →</button>
+              </div>
             </div>
             <p class="fb-rule">💡 ${escapeHtml(q.rule)}</p>
-            <button type="button" class="btn-primary game-next-btn" data-game-next="grammar">Sonraki Soru →</button>
           </div>
         `
             : ''
@@ -1203,17 +1207,14 @@
         <button type="button" class="practice-mode-btn ${state.activeGame === 'artikel' ? 'active' : ''}" data-game-tab="artikel">
           <span class="pm-icon">🎨</span>
           <span class="pm-label">Artikel</span>
-          <span class="pm-sub">der · die · das</span>
         </button>
         <button type="button" class="practice-mode-btn ${state.activeGame === 'verb' ? 'active' : ''}" data-game-tab="verb">
           <span class="pm-icon">⚡</span>
           <span class="pm-label">Fiiller</span>
-          <span class="pm-sub">Zaman &amp; Çekim</span>
         </button>
         <button type="button" class="practice-mode-btn ${state.activeGame === 'grammar' ? 'active' : ''}" data-game-tab="grammar">
           <span class="pm-icon">🔗</span>
-          <span class="pm-label">Bağlaç &amp; Edat</span>
-          <span class="pm-sub">Kasus &amp; Sıra</span>
+          <span class="pm-label">Bağlaç/Edat</span>
         </button>
       </div>
     `;

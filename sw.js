@@ -1,4 +1,4 @@
-const CACHE_NAME = 'artikel-v26';
+const CACHE_NAME = 'artikel-v27';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const LG_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -6,7 +6,7 @@ const LG_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=26',
+  './styles.css?v=27',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -26,7 +26,7 @@ const ASSETS = [
   './js/storage.js?v=26',
   './js/speech.js?v=8',
   './js/gemini.js?v=25',
-  './js/games.js?v=26',
+  './js/games.js?v=27',
   './js/app.js?v=26'
 ];
 

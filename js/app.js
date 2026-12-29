@@ -300,9 +300,18 @@ async function performSearch(rawQuery, forceFresh = false) {
   }
 }
 
+function stripLeadingArtikel(word, artikel) {
+  const w = String(word || '').trim();
+  if (!artikel) return w;
+  return w
+    .replace(/^(?:(?:der|die|das)(?:\s*\/\s*(?:der|die|das))*(?:\s*\(Pl\.?\))?)\s+/i, '')
+    .trim() || w;
+}
+
 function formatHistoryLabel(entry) {
   if (entry.wordType === 'noun' && entry.noun?.artikel) {
-    return `${entry.noun.artikel} ${entry.word}`;
+    const cleanW = stripLeadingArtikel(entry.word, entry.noun.artikel);
+    return `${entry.noun.artikel} ${cleanW}`;
   }
   return entry.word;
 }
@@ -335,10 +344,11 @@ function renderResult(entry, sourceLabel = '') {
   const saved = isWordSaved(entry.word);
 
   const artikel = entry.wordType === 'noun' ? entry.noun?.artikel || '' : '';
+  const displayWord = stripLeadingArtikel(entry.word, artikel);
   const spokenArtikel = artikel
     ? artikel.replace(/\s*\(Pl\.\)/i, '').split('/')[0].trim()
     : '';
-  const spokenHead = spokenArtikel ? `${spokenArtikel} ${entry.word}` : entry.word;
+  const spokenHead = spokenArtikel ? `${spokenArtikel} ${displayWord}` : displayWord;
 
   const badgeClass = `badge-${themeKey}`;
   const artClass =
@@ -365,7 +375,7 @@ function renderResult(entry, sourceLabel = '') {
 
           <div class="hero-word-row">
             ${artikel ? `<span class="hero-artikel ${artClass}">${escapeHtml(artikel)}</span>` : ''}
-            <span class="hero-word">${escapeHtml(entry.word)}</span>
+            <span class="hero-word">${escapeHtml(displayWord)}</span>
           </div>
 
           ${entry.pronunciation ? `<div class="hero-pron">Okunuş: [${escapeHtml(entry.pronunciation)}]</div>` : ''}
@@ -783,7 +793,7 @@ function renderStarterGrid(rotate = false) {
 
       const head =
         item.wordType === 'noun' && item.noun?.artikel
-          ? `<span style="color:${colorVar}">${escapeHtml(item.noun.artikel)}</span> ${escapeHtml(item.word)}`
+          ? `<span style="color:${colorVar}">${escapeHtml(item.noun.artikel)}</span> ${escapeHtml(stripLeadingArtikel(item.word, item.noun.artikel))}`
           : `<span style="color:${colorVar}">${escapeHtml(item.word)}</span>`;
 
       const sub =
@@ -1012,7 +1022,7 @@ function renderB1List() {
             <div style="min-width:0;flex:1">
               <div class="b1-word-row">
                 <span class="badge ${row.badgeClass}">${escapeHtml(row.badge)}</span>
-                <span>${escapeHtml(row.word)}</span>
+                <span>${escapeHtml(row.type === 'n' ? stripLeadingArtikel(row.word, row.artOrForms) : row.word)}</span>
                 <span class="badge ${row.cefrClass}">${escapeHtml(row.cefr)}</span>
                 ${row.type === 'n' && row.plural ? `<span class="b1-plural">${escapeHtml(row.plural)}</span>` : ''}
               </div>
@@ -1396,7 +1406,7 @@ async function renderLgList() {
             <div style="min-width:0;flex:1">
               <div class="b1-word-row">
                 <span class="badge ${row.badgeClass}">${escapeHtml(row.badge)}</span>
-                <span>${escapeHtml(row.word)}</span>
+                <span>${escapeHtml(row.type === 'n' ? stripLeadingArtikel(row.word, row.artOrForms) : row.word)}</span>
                 ${row.type === 'n' && row.plural ? `<span class="b1-plural">${escapeHtml(row.plural)}</span>` : ''}
               </div>
               ${row.type === 'v' && row.artOrForms ? `<div class="b1-forms">${escapeHtml(row.artOrForms)}</div>` : ''}
@@ -1514,12 +1524,17 @@ function renderSavedList() {
           ? `${item.verb.praeteritum} · ${item.verb.perfekt}`
           : item.collocations?.[0]?.phrase || '';
 
+      const displaySavedWord =
+        item.wordType === 'noun' && item.noun?.artikel
+          ? stripLeadingArtikel(item.word, item.noun.artikel)
+          : item.word;
+
       return `
-        <div class="saved-item" data-open-word="${escapeHtml(item.word)}">
+        <div class="saved-item" data-open-word="${escapeHtml(displaySavedWord)}">
           <div class="saved-item-main">
             <div class="saved-word-line">
               ${artBadge}
-              <span>${escapeHtml(item.word)}</span>
+              <span>${escapeHtml(displaySavedWord)}</span>
             </div>
             <div class="saved-tr">${escapeHtml(item.turkishMeaning)}</div>
             ${meta ? `<div class="saved-meta">${escapeHtml(meta)}</div>` : ''}
@@ -1656,20 +1671,6 @@ function init() {
       els.resultContainer.classList.remove('hidden');
     }
     showToast('İstek iptal edildi');
-  });
-
-  // Umlaut quick-insert buttons
-  document.querySelectorAll('.umlaut-key').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const ch = btn.dataset.char;
-      const input = els.searchInput;
-      const start = input.selectionStart ?? input.value.length;
-      const end = input.selectionEnd ?? input.value.length;
-      input.value = input.value.slice(0, start) + ch + input.value.slice(end);
-      input.focus();
-      input.setSelectionRange(start + ch.length, start + ch.length);
-      els.btnClearSearch.classList.remove('hidden');
-    });
   });
 
   els.btnGoSettings.addEventListener('click', () => switchTab('settings'));

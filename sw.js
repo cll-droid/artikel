@@ -1,4 +1,4 @@
-const CACHE_NAME = 'artikel-v24';
+const CACHE_NAME = 'artikel-v25';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const LG_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -6,7 +6,7 @@ const LG_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=17',
+  './styles.css?v=25',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -24,8 +24,8 @@ const ASSETS = [
   './data/samples.js?v=20',
   './js/storage.js?v=21',
   './js/speech.js?v=8',
-  './js/gemini.js?v=24',
-  './js/app.js?v=21'
+  './js/gemini.js?v=25',
+  './js/app.js?v=25'
 ];
 
 function fetchWithTimeout(request, timeoutMs) {

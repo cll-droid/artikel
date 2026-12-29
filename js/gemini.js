@@ -21,7 +21,7 @@
 Kurallar:
 - Türkçe kelime girilirse en doğal Almanca karşılığını analiz et ve "inputNote" alanına kısaca belirt.
 - Çekimli/çoğul form girilirse temel halini (Infinitiv/Tekil İsim) analiz et ve "inputNote" alanına belirt.
-- İSİM (noun): artikel ("der"|"die"|"das"|"die (Pl.)"), genus, plural, genitiv, artikelTip ve en önemli 4-5 Nomen-Verb kalıbı ("collocations", her birinde "partnerWord").
+- İSİM (noun): "word" alanına KESİNLİKLE artikel (der/die/das) YAZMA, sadece yalın ismi yaz; artikel ("der"|"die"|"das"|"die (Pl.)"), genus, plural, genitiv, artikelTip ve en önemli 4-5 Nomen-Verb kalıbı ("collocations", her birinde "partnerWord").
 - FİİL (verb): praesens3, praeteritum, perfekt ("hat/ist ..."), hilfsverb, partizip2, verbFlags, tam çekim tablosu (praesens, praeteritum, perfekt, imperativ), rektion (edat+hal) ve sık isim kalıpları ("collocations").
 - SIFAT/DİĞER: sıfat ise positiv/komparativ/superlativ; rektion (edat+hal) ve kalıplar ("collocations").
 - "examples": 2 doğal günlük konuşma cümlesi + Türkçe çevirisi (ilk cümle ana kalıbı içersin).
@@ -506,8 +506,15 @@ JSON şeması:
       other: 'Kalıp / Diğer'
     };
 
+    let cleanWord = String(raw.word || originalQuery.trim()).trim();
+    if (wordType === 'noun' && raw.noun?.artikel) {
+      cleanWord = cleanWord
+        .replace(/^(?:(?:der|die|das)(?:\s*\/\s*(?:der|die|das))*(?:\s*\(Pl\.?\))?)\s+/i, '')
+        .trim() || cleanWord;
+    }
+
     return {
-      word: raw.word || originalQuery.trim(),
+      word: cleanWord,
       wordType,
       wordTypeTr: raw.wordTypeTr || typeTrMap[wordType],
       cefr: raw.cefr || '',

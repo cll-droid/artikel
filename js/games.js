@@ -13,7 +13,8 @@
       current: null,
       answered: false,
       chosen: '',
-      recentKeys: []
+      recentKeys: [],
+      showRules: false
     },
 
     verb: {
@@ -206,45 +207,146 @@
     return verbPoolCache;
   }
 
-  /* ==================== ARTIKEL RULE HINTS ==================== */
+  /* ==================== ARTIKEL RULE ENGINE ==================== */
+  let nounLookupMapCache = null;
+
+  function getNounLookupMap() {
+    if (nounLookupMapCache) return nounLookupMapCache;
+    nounLookupMapCache = new Map();
+    const pool = getNounPool();
+    for (let i = 0; i < pool.length; i++) {
+      const n = pool[i];
+      if (n.word.length >= 3) {
+        nounLookupMapCache.set(n.word.toLowerCase(), n);
+      }
+    }
+    return nounLookupMapCache;
+  }
+
+  function findCompoundTailRule(word, artikel) {
+    const low = String(word || '').toLowerCase();
+    if (low.length < 6) return '';
+    const map = getNounLookupMap();
+    // Only clean unambiguous 3-letter German compound heads; otherwise require >=4-letter tail and >=3-letter prefix
+    const shortValidTails = new Set(['tag', 'weg', 'zug', 'hof', 'bau', 'amt', 'uhr', 'bad', 'bus', 'job']);
+    for (let cut = 3; cut <= low.length - 3; cut++) {
+      const tail = low.slice(cut);
+      if (tail.length < 4 && !shortValidTails.has(tail)) continue;
+      const found = map.get(tail);
+      if (found && found.artikel === artikel && found.word.toLowerCase() !== low) {
+        return `🧩 Bileşik Kelime Kuralı: Artikeli daima son parça belirler → "${found.artikel} ${found.word}" olduğu için "${artikel} ${word}".`;
+      }
+    }
+    return '';
+  }
+
+  const ARTIKEL_CATEGORIES = {
+    days: new Set(['montag','dienstag','mittwoch','donnerstag','freitag','samstag','sonnabend','sonntag']),
+    months: new Set(['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember']),
+    seasons: new Set(['frühling','frühjahr','sommer','herbst','winter']),
+    dayTimes: new Set(['morgen','vormittag','mittag','nachmittag','abend']),
+    directions: new Set(['norden','süden','osten','westen','nordosten','nordwesten','südosten','südwesten']),
+    weather: new Set(['regen','schnee','wind','nebel','sturm','blitz','donner','hagel','frost','tau','himmel']),
+    drinksDer: new Set(['wein','rotwein','weißwein','kaffee','tee','saft','orangensaft','apfelsaft','schnaps','sekt','kakao','alkohol','likör','whiskey','wodka']),
+    malePeople: new Set(['vater','bruder','sohn','onkel','opa','großvater','mann','ehemann','junge','herr','freund','kollege','nachbar','chef','arzt','lehrer','schüler','student','kellner','verkäufer','kunde','gast','mensch','partner','polizist','mechaniker','handwerker','mitarbeiter','experte','spezialist']),
+    femalePeople: new Set(['mutter','schwester','tochter','tante','oma','großmutter','frau','ehefrau','dame','freundin','kollegin','nachbarin','chefin','ärztin','lehrerin','schülerin','studentin','kundin','partnerin']),
+    fruitsPlantsDie: new Set(['blume','rose','tulpe','pflanze','birne','banane','orange','zitrone','kirsche','erdbeere','traube','tomate','gurke','kartoffel','karotte','zwiebel','bohne','erbse','nuss','melone','pflaume','himbeere','ananas','mango','kiwi','paprika','olive','tanne','eiche','buche']),
+    metalsMaterialsDas: new Set(['gold','silber','eisen','kupfer','metall','aluminium','blei','zinn','plastik','glas','holz','papier','leder','benzin','öl','salz','mehl','brot','fleisch','obst','gemüse']),
+    languagesDas: new Set(['deutsch','englisch','türkisch','französisch','spanisch','italienisch','russisch','arabisch','chinesisch','japanisch','griechisch','polnisch']),
+    colorsDas: new Set(['rot','blau','grün','gelb','schwarz','weiß','grau','braun','rosa','lila','violett']),
+    nominalizedVerbsDas: new Set(['essen','trinken','leben','wissen','schreiben','lesen','lernen','schwimmen','rauchen','parken','einkaufen','treffen','verbrechen','unternehmen','aussehen','verhalten','vermögen','zeichen','abkommen','einkommen','vorhaben','versprechen','vertrauen','entgegenkommen','rennen','gehen','fahren','kochen','singen','tanzen','arbeiten','reisen','schlafen','spielen','warten','weinen','lachen','schweigen','denken']),
+    foreignODas: new Set(['auto','kino','foto','büro','radio','video','studio','konto','tempo','risiko','echo','abo','mikro','moped','taxi','hobby','handy','baby','party','menu','menü','niveau','büfett','café','hotel','restaurant','theater','ticket','projekt','produkt','objekt','subjekt','konzept','rezept','insekten','paket','budget','internet','telefon','programm','system','problem','symbol','stadion','lexikon','diplom','symptom','atom','kostüm','parfüm','referat','resultat','format','zitat','plakat','klima','thema','drama','schema','komma'])
+  };
+
   function getArtikelTip(word, artikel) {
     const w = String(word || '').trim();
     const low = w.toLowerCase();
 
+    // 1. High-certainty semantic categories (Anlam Kuralları)
+    if (artikel === 'der') {
+      if (ARTIKEL_CATEGORIES.days.has(low)) return 'Anlam Kuralı (%100): Haftanın tüm günleri "der" alır.';
+      if (ARTIKEL_CATEGORIES.months.has(low)) return 'Anlam Kuralı (%100): Yılın tüm ayları "der" alır.';
+      if (ARTIKEL_CATEGORIES.seasons.has(low)) return 'Anlam Kuralı (%100): Tüm mevsimler "der" alır (istisna: das Frühjahr).';
+      if (ARTIKEL_CATEGORIES.dayTimes.has(low)) return 'Anlam Kuralı: Günün vakitleri "der" alır (tek istisna: die Nacht).';
+      if (ARTIKEL_CATEGORIES.directions.has(low)) return 'Anlam Kuralı (%100): Tüm ana ve ara yönler "der" alır.';
+      if (ARTIKEL_CATEGORIES.weather.has(low)) return 'Anlam Kuralı: Yağış ve hava olaylarının çoğu "der" alır (der Regen, der Schnee, der Wind).';
+      if (ARTIKEL_CATEGORIES.drinksDer.has(low)) return 'Anlam Kuralı: Alkollü/sıcak içeceklerin ve meyve sularının çoğu "der" alır (istisna: das Bier, das Wasser).';
+      if (ARTIKEL_CATEGORIES.malePeople.has(low)) return 'Anlam Kuralı: Erkek kişi/meslek belirten isimler "der" alır.';
+    }
     if (artikel === 'die') {
-      if (low.endsWith('ung')) return 'İpucu: "-ung" ile biten isimler neredeyse her zaman "die" alır.';
-      if (low.endsWith('heit') || low.endsWith('keit')) return 'İpucu: "-heit" ve "-keit" ekli isimler daima "die" alır.';
-      if (low.endsWith('schaft')) return 'İpucu: "-schaft" ile biten isimler daima "die" alır.';
-      if (low.endsWith('tion') || low.endsWith('sion')) return 'İpucu: "-tion / -sion" ile biten isimler daima "die" alır.';
-      if (low.endsWith('tät')) return 'İpucu: "-tät" ile biten isimler her zaman "die" alır.';
-      if (low.endsWith('ik')) return 'İpucu: "-ik" ile biten kelimelerin büyük çoğunluğu "die" alır.';
-      if (low.endsWith('ie')) return 'İpucu: "-ie" ile biten isimler genelde "die" alır.';
-      if (low.endsWith('enz') || low.endsWith('anz')) return 'İpucu: "-enz / -anz" ile biten isimler genelde "die" alır.';
-      if (low.endsWith('ur')) return 'İpucu: "-ur" ile biten isimler çoğunlukla "die" alır.';
-      if (low.endsWith('in') && low.length > 4) return 'İpucu: Kadın meslek/kişi belirten "-in" ekli isimler daima "die" alır.';
-      if (low.endsWith('e') && low.length >= 4) return 'İpucu: "-e" ile biten iki heceli isimlerin çok büyük bölümü "die" alır.';
+      if (low === 'nacht') return '⚠️ İstisna: Günün diğer vakitleri "der" alır (der Morgen/Abend), sadece "die Nacht" dişildir!';
+      if (ARTIKEL_CATEGORIES.femalePeople.has(low)) return 'Anlam Kuralı: Kadın kişi/meslek belirten isimler "die" alır (istisna: das Mädchen).';
+      if (ARTIKEL_CATEGORIES.fruitsPlantsDie.has(low)) return 'Anlam Kuralı: Çiçek, ağaç ve meyvelerin büyük çoğunluğu "die" alır (istisna: der Apfel, der Pfirsich).';
+    }
+    if (artikel === 'das') {
+      if (low === 'mädchen' || low === 'fräulein') return '%100 Ek Kuralı: Küçültme eki "-chen / -lein" doğal cinsiyeti ezer → daima "das"!';
+      if (low === 'bier') return '⚠️ İstisna: Alkollü içecekler genelde "der" alır ama "das Bier" nötrdür!';
+      if (ARTIKEL_CATEGORIES.languagesDas.has(low)) return 'Anlam Kuralı (%100): Tüm dil adları "das" alır (das Deutsch, das Türkisch).';
+      if (ARTIKEL_CATEGORIES.colorsDas.has(low)) return 'Anlam Kuralı (%100): İsim olarak tüm renkler "das" alır.';
+      if (ARTIKEL_CATEGORIES.metalsMaterialsDas.has(low)) return 'Anlam Kuralı: Metaller ve temel malzemelerin çoğu "das" alır (das Gold, das Eisen, das Glas).';
+      if (ARTIKEL_CATEGORIES.nominalizedVerbsDas.has(low)) return '%100 Kural: İsimleşen tüm fiiller (mastar -en) daima "das" alır (essen → das Essen).';
+    }
+
+    // 2. Strict & High-Probability Suffix / Foreign-Word Rules
+    if (artikel === 'die') {
+      if (low.endsWith('ung')) return '%100 Ek Kuralı: "-ung" ile biten tüm isimler daima "die" alır.';
+      if (low.endsWith('heit') || low.endsWith('keit')) return '%100 Ek Kuralı: "-heit / -keit" ekli tüm isimler daima "die" alır.';
+      if (low.endsWith('schaft')) return '%100 Ek Kuralı: "-schaft" ile biten tüm isimler daima "die" alır.';
+      if (low.endsWith('tion') || low.endsWith('sion')) return 'Yabancı Kelime Kuralı (%100): "-tion / -sion" ile biten isimler daima "die" alır.';
+      if (low.endsWith('tät')) return 'Yabancı Kelime Kuralı (%100): "-tät" ile biten isimler (Universität, Qualität...) daima "die" alır.';
+      if (low.endsWith('ik')) return 'Yabancı Kelime Kuralı (%98): "-ik" ile biten isimler (Musik, Technik...) neredeyse hep "die" alır.';
+      if (low.endsWith('ei') && low.length > 3) return '%100 Ek Kuralı: "-ei" ile biten isimler (Bäckerei, Polizei...) daima "die" alır.';
+      if (low.endsWith('anz') || low.endsWith('enz')) return 'Yabancı Kelime Kuralı: "-anz / -enz" bitişli isimler (Konferenz, Distanz...) "die" alır.';
+      if (low.endsWith('age')) return 'Yabancı Kelime Kuralı: Fransızca kökenli "-age" (Garage, Etage...) "die" alır.';
+      if (low.endsWith('ade')) return 'Yabancı Kelime Kuralı: "-ade" ile biten isimler (Schokolade, Marmelade...) "die" alır.';
+      if (low.endsWith('thek') || low.endsWith('theke')) return 'Yabancı Kelime Kuralı: "-thek(e)" (Apotheke, Bibliothek...) daima "die" alır.';
+      if (low.endsWith('ur') && low.length > 3) return 'Yabancı Kelime Kuralı: "-ur" ile biten isimlerin çoğu (Kultur, Natur, Reparatur...) "die" alır.';
+      if (low.endsWith('ie') && low.length > 3) return 'Yabancı Kelime Kuralı: "-ie" ile biten isimler (Familie, Energie, Kopie...) genelde "die" alır.';
+      if (low.endsWith('in') && low.length > 4) return '%100 Ek Kuralı: Kadın kişi/meslek belirten "-in" ekli isimler daima "die" alır.';
+      if (low === 'firma') return '⚠️ İstisna: "-ma" bitişli yabancı kelimeler genelde "das" alır ama "die Firma" istisnadır!';
+      const comp = findCompoundTailRule(w, artikel);
+      if (comp) return comp;
+      if (low.endsWith('e') && low.length >= 4) return 'Genel Kural (~%90): "-e" ile biten isimlerin büyük çoğunluğu "die" alır (Lampe, Straße, Schule...).';
+      if (low.endsWith('er') && low.length >= 4) return '⚠️ İstisna: "-er" ile biten kelimeler çoğunlukla "der" alır ama bu kelime "die" olarak ezberlenmeli!';
     }
 
     if (artikel === 'das') {
-      if (low.endsWith('chen') || low.endsWith('lein')) return 'İpucu: Küçültme eki "-chen / -lein" alan tüm isimler daima "das" alır.';
-      if (low.endsWith('ment')) return 'İpucu: "-ment" ile biten isimler neredeyse her zaman "das" alır.';
-      if (low.endsWith('um')) return 'İpucu: "-um" ile biten isimler (Zentrum, Museum...) genelde "das" alır.';
-      if (low.endsWith('tum')) return 'İpucu: "-tum" ile biten isimler genelde "das" alır.';
-      if (low.endsWith('nis')) return 'İpucu: "-nis" ile biten isimlerin çoğu "das" alır (istisna: die Erlaubnis, die Kenntnis).';
-      if (low.endsWith('ma')) return 'İpucu: "-ma" ile biten isimler (Thema, Klima, Drama...) genelde "das" alır.';
-      if (/^ge[a-zäöüß]{3,}/i.test(w)) return 'İpucu: "Ge-" önekiyle başlayan birçok isim "das" alır (das Gespräch, das Gebäude...).';
+      if (low.endsWith('chen') || low.endsWith('lein')) return '%100 Ek Kuralı: Küçültme eki "-chen / -lein" alan tüm isimler daima "das" alır.';
+      if (low.endsWith('um') && low.length > 3) return 'Yabancı Kelime Kuralı (%100): Latince "-um" bitişli isimler (Zentrum, Museum, Datum...) "das" alır.';
+      if (low.endsWith('ment')) return 'Yabancı Kelime Kuralı (%98): "-ment" ile biten isimler (Dokument, Instrument...) "das" alır (istisna: der Moment).';
+      if (low.endsWith('tum')) return 'Ek Kuralı: "-tum" bitişli isimlerin çoğu "das" alır (istisna: der Irrtum, der Reichtum).';
+      if (low.endsWith('nis')) return 'Ek Kuralı: "-nis" ile biten isimlerin çoğu "das" alır (Ergebnis, Zeugnis; istisna: die Erlaubnis).';
+      if (low.endsWith('ma') && low.length > 3) return 'Yabancı Kelime Kuralı: Yunanca/yabancı "-ma" (Thema, Klima, Drama...) genelde "das" alır.';
+      if (low.endsWith('ett')) return 'Yabancı Kelime Kuralı: "-ett" bitişli isimler (Tablett, Etikett, Ballett...) genelde "das" alır.';
+      if (low.endsWith('ing')) return 'Yabancı Kelime Kuralı: İngilizce kökenli "-ing" kelimeleri (Training, Meeting, Jogging...) "das" alır.';
+      if (low.endsWith('o') && low.length >= 4) return 'Yabancı Kelime Kuralı: Uluslararası "-o" bitişli kelimeler (Auto, Kino, Foto, Büro, Konto...) genelde "das" alır.';
+      if (ARTIKEL_CATEGORIES.foreignODas.has(low)) return 'Yabancı Kelime Kuralı: İngilizce/Fransızca/Latince kökenli teknik & günlük kelimelerin çoğu "das" alır.';
+      const comp = findCompoundTailRule(w, artikel);
+      if (comp) return comp;
+      if (/^ge[a-zäöüß]{3,}/i.test(w)) return 'Ön Ek Kuralı: "Ge-" ile başlayan topluluk/soyut isimlerin çoğu "das" alır (Gespräch, Gebäude, Geschenk...).';
+      if (low.endsWith('er') && low.length >= 4) return '⚠️ İstisna: "-er" genelde "der" olur ama bu kelime "das" alır (das Zimmer, das Fenster, das Wasser gibi).';
+      if (low.endsWith('e') && low.length >= 4) return '⚠️ İstisna: "-e" genelde "die" olur ama bu kelime "das" alır (das Ende, das Auge, das Interesse gibi).';
     }
 
     if (artikel === 'der') {
-      if (low.endsWith('ismus')) return 'İpucu: "-ismus" ile biten tüm isimler daima "der" alır.';
-      if (low.endsWith('ling')) return 'İpucu: "-ling" ile biten isimler neredeyse her zaman "der" alır.';
-      if (low.endsWith('ig') || low.endsWith('ich')) return 'İpucu: "-ig / -ich" ile biten isimler genelde "der" alır.';
-      if (low.endsWith('or') && low.length > 4) return 'İpucu: "-or" ile biten isimler (Motor, Doktor...) çoğunlukla "der" alır.';
-      if (low.endsWith('ist') || low.endsWith('ant') || low.endsWith('ent')) return 'İpucu: "-ist / -ant / -ent" bitişli isimler genelde "der" alır.';
-      if (low.endsWith('er') && low.length > 4) return 'İpucu: Kişi veya alet belirten "-er" ekli isimler çoğunlukla "der" alır.';
+      if (low.endsWith('ismus')) return 'Yabancı Kelime Kuralı (%100): "-ismus" ile biten tüm isimler daima "der" alır.';
+      if (low.endsWith('ling')) return '%100 Ek Kuralı: "-ling" ile biten isimler (Frühling, Lehrling, Liebling...) daima "der" alır.';
+      if (low.endsWith('ist') && low.length > 4) return 'Yabancı Kelime Kuralı (%100): "-ist" ile biten kişi isimleri (Tourist, Journalist...) daima "der" alır.';
+      if (low.endsWith('eur') || low.endsWith('ör')) return 'Yabancı Kelime Kuralı (%100): Fransızca "-eur" (Ingenieur, Friseur...) daima "der" alır.';
+      if (low.endsWith('or') && low.length > 4) return 'Yabancı Kelime Kuralı (%99): "-or" bitişli kelimeler (Motor, Doktor, Autor, Monitor...) "der" alır.';
+      if (low.endsWith('ant') || low.endsWith('ent')) return 'Yabancı Kelime Kuralı (%98): "-ant / -ent" bitişli isimler (Student, Patient, Praktikant...) "der" alır.';
+      if (low.endsWith('är') && low.length > 3) return 'Yabancı Kelime Kuralı: "-är" bitişli isimler (Sekretär, Millionär...) genelde "der" alır.';
+      if (low.endsWith('ig') || low.endsWith('ich')) return 'Ek Kuralı: "-ig / -ich" ile biten isimler (Honig, König, Teppich...) genelde "der" alır.';
+      if (low === 'moment') return '⚠️ İstisna: "-ment" bitişliler genelde "das" alır ama "der Moment" (an) erildir!';
+      const comp = findCompoundTailRule(w, artikel);
+      if (comp) return comp;
+      if (low.endsWith('er') && low.length >= 4) return 'Genel Kural: Kişi, meslek veya alet belirten "-er" ekli isimlerin çoğu "der" alır (Lehrer, Computer, Drucker...).';
+      if (low.endsWith('en') && low.length >= 4) return 'Genel Kural: Mastar fiil olmayan "-en" bitişli isimlerin çoğu "der" alır (Garten, Wagen, Kuchen...).';
+      if (low.endsWith('e') && low.length >= 4) return '⚠️ İstisna: "-e" genelde "die" alır ama erkek canlılar / n-Deklination (der Junge, der Kollege, der Käse, der Name) "der" alır!';
     }
 
-    return '';
+    // Final fallback: compound word check even for short/other patterns
+    return findCompoundTailRule(w, artikel);
   }
 
   /* ==================== GAME 1: ARTIKEL ==================== */
@@ -859,9 +961,39 @@
       return `${base} is-dim`;
     };
 
+    const artikelCheatSheet = state.artikel.showRules
+      ? `
+      <div class="cheat-sheet-card">
+        <div class="cheat-group">
+          <strong>🔵 der (Eril) Formülleri</strong>
+          <div><span class="badge badge-der">%100 / Çok Güçlü</span> <strong>-ismus</strong> (Tourismus), <strong>-ling</strong> (Frühling), <strong>-ist</strong> (Tourist), <strong>-eur</strong> (Ingenieur), <strong>-or</strong> (Motor), <strong>-ant/-ent</strong> (Student), <strong>-ig/-ich</strong> (Honig)</div>
+          <div><span class="badge badge-der">Çoğunlukla</span> <strong>-er</strong> (meslek/alet: Lehrer, Computer), fiil olmayan <strong>-en</strong> (Garten, Regen)</div>
+          <div><span class="badge badge-der">Anlam</span> Günler, aylar, mevsimler, yönler, hava olayları (Regen, Wind), alkollü içecekler <em>(hariç: das Bier)</em></div>
+        </div>
+        <div class="cheat-group">
+          <strong>🔴 die (Dişil) Formülleri</strong>
+          <div><span class="badge badge-die">%100 Kesin</span> <strong>-ung</strong> (Zeitung), <strong>-heit/-keit</strong> (Freiheit), <strong>-schaft</strong> (Freundschaft), <strong>-ei</strong> (Bäckerei), <strong>-in</strong> (Lehrerin)</div>
+          <div><span class="badge badge-die">Yabancı Kelime</span> <strong>-tion/-sion</strong> (Station), <strong>-tät</strong> (Universität), <strong>-ik</strong> (Musik), <strong>-ie</strong> (Familie), <strong>-ur</strong> (Kultur), <strong>-anz/-enz</strong> (Konferenz), <strong>-age</strong> (Garage), <strong>-thek</strong> (Apotheke)</div>
+          <div><span class="badge badge-die">Çoğunlukla</span> <strong>-e</strong> ile biten isimlerin ~%90'ı (Lampe, Straße, Schule) · çiçek, ağaç ve meyveler <em>(hariç: der Apfel)</em></div>
+        </div>
+        <div class="cheat-group">
+          <strong>🟢 das (Nötr) Formülleri</strong>
+          <div><span class="badge badge-das">%100 Kesin</span> <strong>-chen/-lein</strong> (Mädchen, Brötchen), isimleşen tüm fiiller (<strong>das Essen, das Leben</strong>)</div>
+          <div><span class="badge badge-das">Yabancı Kelime</span> <strong>-um</strong> (Zentrum, Museum), <strong>-ment</strong> (Dokument), <strong>-ma</strong> (Thema), <strong>-ing</strong> (Training, Meeting), <strong>-ett</strong> (Tablett), <strong>-o</strong> (Auto, Kino, Foto, Büro)</div>
+          <div><span class="badge badge-das">Genelde</span> <strong>Ge-</strong> öneki (Gespräch, Gebäude, Geschenk), <strong>-nis</strong> (Ergebnis), <strong>-tum</strong> (Eigentum) · metaller, diller, renkler</div>
+        </div>
+        <div class="cheat-group">
+          <strong>🧩 Altın Bileşik Kelime Kuralı</strong>
+          <div>İki kelime birleşince artikeli HER ZAMAN <strong>en sondaki parça</strong> belirler: <em>das Haus → das Krankenhaus</em>, <em>der Tag → der Geburtstag</em>.</div>
+        </div>
+      </div>
+    `
+      : '';
+
     return `
       ${renderStatsStrip('artikel')}
       ${filterRow}
+      ${artikelCheatSheet}
 
       <div class="game-card ${answered ? (isCorrect ? 'card-correct' : 'card-wrong') : ''}">
         <div class="game-card-top">
@@ -870,8 +1002,11 @@
             <span class="game-pool-count">${poolCount} isim</span>
           </div>
           <div class="game-card-tools">
+            <button type="button" class="mini-pill-btn ${state.artikel.showRules ? 'active' : ''}" data-artikel-rules>
+              📌 Kurallar
+            </button>
             <button type="button" class="mini-pill-btn ${hideTr ? 'active' : ''}" data-game-toggle="hideTr">
-              ${hideTr ? '👁️ Anlamı Göster' : '🙈 Anlamı Gizle'}
+              ${hideTr ? '👁️ Göster' : '🙈 Gizle'}
             </button>
             <button type="button" class="mini-speak-btn" data-game-speak="${escapeHtml(answered ? `${item.artikel} ${item.word}` : item.word)}" title="Dinle" aria-label="Dinle">🔊</button>
           </div>
@@ -1325,6 +1460,12 @@
         resetGameStats(g);
         renderPractice();
       }
+      return;
+    }
+
+    if (e.target.closest('[data-artikel-rules]')) {
+      state.artikel.showRules = !state.artikel.showRules;
+      renderPractice();
       return;
     }
 

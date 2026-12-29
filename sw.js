@@ -1,4 +1,4 @@
-const CACHE_NAME = 'artikel-v23';
+const CACHE_NAME = 'artikel-v24';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const LG_LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
@@ -24,7 +24,7 @@ const ASSETS = [
   './data/samples.js?v=20',
   './js/storage.js?v=21',
   './js/speech.js?v=8',
-  './js/gemini.js?v=22',
+  './js/gemini.js?v=24',
   './js/app.js?v=21'
 ];
 

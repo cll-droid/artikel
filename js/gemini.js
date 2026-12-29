@@ -2,8 +2,8 @@
   const { getSettings, saveSettings, getActiveModel, DEFAULT_MODEL, isLegacyModel } = WK;
 
   const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
-  const REQUEST_TIMEOUT_MS = 10000;
-  const TOTAL_FALLBACK_BUDGET_MS = 18000;
+  const REQUEST_TIMEOUT_MS = 18000;
+  const TOTAL_FALLBACK_BUDGET_MS = 26000;
   const PRIMARY_DEFAULT_MODEL = DEFAULT_MODEL || 'gemini-3.5-flash-lite';
 
   const FALLBACK_MODELS = [
@@ -58,7 +58,7 @@ JSON şeması:
       return await fetch(url, { ...options, signal: controller.signal });
     } catch (err) {
       if (timedOut) {
-        const timeoutErr = new Error('Bağlantı zaman aşımına uğradı (10 sn). İnternet bağlantını kontrol edip tekrar dene.');
+        const timeoutErr = new Error('Bağlantı zaman aşımına uğradı. İnternet bağlantını kontrol edip tekrar dene.');
         timeoutErr.isTimeout = true;
         timeoutErr.status = 408;
         throw timeoutErr;
@@ -235,9 +235,13 @@ JSON şeması:
       responseMimeType: 'application/json'
     };
 
-    // Disable slow default thinking on gemini-2.5-flash so responses arrive in ~1-2s instead of timing out at 10s
-    if (allowThinkingConfig && /gemini-2\.5-flash(?!-lite)/i.test(model)) {
-      generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    // Minimize internal thinking latency so dictionary lookups respond in ~1-3s instead of timing out
+    if (allowThinkingConfig) {
+      if (/gemini-(3|4)/i.test(model)) {
+        generationConfig.thinkingConfig = { thinkingLevel: 'minimal' };
+      } else if (/gemini-2\.5/i.test(model)) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
     }
 
     // Strictly send ONLY the single queried word — never history or saved words
@@ -398,7 +402,7 @@ JSON şeması:
       : '';
 
     if (lastError?.isTimeout) {
-      throw new Error(`Bağlantı zaman aşımına uğradı (10 sn). İnternet bağlantını kontrol edip tekrar dene.${diagTag}`);
+      throw new Error(`Bağlantı zaman aşımına uğradı. İnternet bağlantını kontrol edip tekrar dene.${diagTag}`);
     }
     if (lastError && (lastError.status === 503 || /high demand|overloaded/i.test(lastError.message || ''))) {
       throw new Error(`Google Gemini sunucuları şu an yoğun (geçici durum). Birkaç saniye sonra tekrar dene.${diagTag}`);
